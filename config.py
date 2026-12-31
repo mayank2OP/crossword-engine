@@ -39,25 +39,21 @@ PERSONA_FULL_TEXT_TOPICS = {
     "current_affairs_fan": {"current_affairs"},
 }
 
-# Guardian Open Platform section -> our 4 topics
-GUARDIAN_SECTION_QUERIES = {
-    "sports": ["sport", "football"],
-    "entertainment": ["film", "music", "culture", "tv-and-radio", "stage"],
-    "current_affairs": ["politics", "business", "technology", "world", "uk-news", "us-news"],
-    "other": ["science", "environment", "lifeandstyle", "travel", "food"],
-}
-
-GUARDIAN_SECTION_TO_TOPIC = {
-    section: topic
-    for topic, sections in GUARDIAN_SECTION_QUERIES.items()
-    for section in sections
+# NewsAPI.ai (Event Registry) category URIs -> our 4 puzzle topics
+EVENT_REGISTRY_CATEGORY_QUERIES = {
+    "sports": ("news/Sports", "sports"),
+    "entertainment": ("news/Arts_and_Entertainment", "entertainment"),
+    "politics": ("news/Politics", "current_affairs"),
+    "business": ("news/Business", "current_affairs"),
+    "tech": ("news/Technology", "current_affairs"),
 }
 
 # API settings
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
-GUARDIAN_API_KEY = os.getenv("GUARDIAN_API_KEY", "")
-GUARDIAN_API_URL = "https://content.guardianapis.com/search"
+NEWSAPI_AI_KEY = os.getenv("NEWSAPI_AI_KEY") or os.getenv("EVENT_REGISTRY_API_KEY", "")
+EVENT_REGISTRY_ARTICLES_URL = "https://eventregistry.org/api/v1/article/getArticles"
+EVENT_REGISTRY_USAGE_URL = "https://eventregistry.org/api/v1/usage"
 
 # Disjoint date splits (YYYY-MM-DD)
 TRAIN_DATES = [
