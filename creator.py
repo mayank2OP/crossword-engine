@@ -62,17 +62,17 @@ def _build_creator_prompt(
     raw_targets = strategy.get("topic_targets", {})
     targets = {t: raw_targets.get(t, 0) for t in config.FETCHED_TOPICS}
     sourcing = strategy.get("sourcing", "mixed")
-    obviousness = strategy.get("answer_obviousness", "medium")
+    difficulty = strategy.get("answer_difficulty") or strategy.get("answer_obviousness", "medium")
     specificity = strategy.get("clue_specificity", "medium")
     clue_style = strategy.get("clue_style", "")
 
     articles_text = _format_articles_for_prompt(articles)
-    return f"""Create candidate crossword answers and clues from these Guardian news articles published on {news_date}.
+    return f"""Create candidate crossword answers and clues from these news articles published on {news_date}.
 
 CURRENT STRATEGY (follow closely):
 - Target topic mix for the final 8-word puzzle: {json.dumps(targets)}
 - Sourcing preference: {sourcing} ("headline" = answer appears in the article title, "body" = answer is from article body text rather than the headline, "mixed" = blend both)
-- Answer obviousness: {obviousness} ("easy", "medium", or "hard")
+- Answer difficulty: {difficulty} ("easy", "medium", or "hard")
 - Clue specificity: {specificity} ("vague", "medium", or "specific")
 - Clue style: {clue_style}
 - Lessons learned so far:
@@ -81,7 +81,7 @@ CURRENT STRATEGY (follow closely):
 HARD RULES for every candidate:
 1. Return exactly {count} candidates as a JSON object: {{"candidates": [...]}}.
 2. Each candidate must have keys: "answer", "clue", "topic", "source_url".
-3. "answer": single word, UPPERCASE A-Z ONLY, length 3 to 9 letters (prefer 4 to 7 letters with common vowels/consonants so words can cross easily).
+3. "answer": single word, UPPERCASE A-Z ONLY, length 3 to 9 letters. Vary the lengths (mostly 4 to 7 letters) and favour words rich in common letters (E, A, R, T, O, I, N, S, L) so 8 words can interlock cleanly in a 9x9 grid.
 4. "answer" MUST appear verbatim as a whole word (case-insensitive) inside the chosen article's title or body text shown below.
 5. "topic": must match the chosen article's TOPIC exactly.
 6. "source_url": copy the exact URL of the chosen article.
@@ -163,8 +163,11 @@ def create_puzzle(
     articles_by_url = {a["url"]: a for a in articles}
 
     valid_pool: List[dict] = []
+    seen_answers = set()
     extra_note = ""
-    for attempt in range(1, 3):
+    max_batches = 6
+
+    for attempt in range(1, max_batches + 1):
         prompt = _build_creator_prompt(
             news_date=news_date,
             articles=selected,
@@ -175,19 +178,22 @@ def create_puzzle(
         data = call_json(
             prompt,
             system_instruction="You are a crossword puzzle creator. Return strictly valid JSON.",
-            temperature=0.5 if attempt == 1 else 0.7,
+            temperature=0.5 if attempt == 1 else min(0.9, 0.5 + 0.08 * attempt),
         )
         raw_list = data.get("candidates", []) if isinstance(data, dict) else []
         new_valid = _validate_pool(raw_list, news_date, articles_by_url)
 
-        seen = {c["answer"] for c in valid_pool}
+        added_new = 0
         for c in new_valid:
-            if c["answer"] not in seen:
-                seen.add(c["answer"])
+            if c["answer"] not in seen_answers:
+                seen_answers.add(c["answer"])
                 valid_pool.append(c)
+                added_new += 1
+
+        print(f"  [creator] batch {attempt}/{max_batches}: +{added_new} new valid (pool={len(valid_pool)})", flush=True)
 
         ordered = _prioritize_by_strategy(valid_pool, strategy)
-        result = grid.build_grid(ordered, target_count=config.WORD_COUNT, time_limit=12.0)
+        result = grid.build_grid(ordered, target_count=config.WORD_COUNT, time_limit=15.0)
         if result is not None:
             grid_rows, numbered_words = result
             puzzle = {
@@ -200,14 +206,17 @@ def create_puzzle(
             errs = grid.validate_puzzle_structure(puzzle)
             if errs:
                 raise RuntimeError(f"Generated puzzle failed structural validation: {errs}")
+            print(f"  [creator] assembled 8-word grid in {attempt} batch(es) (pool={len(valid_pool)})", flush=True)
             return puzzle
 
+        existing = ", ".join(sorted(seen_answers)[:60])
         extra_note = (
-            "\nNOTE: Previous candidate pool could not fit 8 connected words into a 9x9 grid. "
-            "Propose DIFFERENT 4-to-7 letter words with common letters (E, A, R, T, O, I, N, S).\n"
+            "\nNOTE: The pooled candidates so far still cannot fit 8 connected words into a 9x9 grid. "
+            "Propose DIFFERENT words (varied lengths 3-8, mostly 4-6, rich in E, A, R, T, O, I, N, S, L). "
+            f"Do NOT repeat any of these already-proposed answers: {existing}\n"
         )
 
-    raise RuntimeError(f"Could not assemble an 8-word connected 9x9 grid for {news_date}.")
+    raise RuntimeError(f"Could not assemble an 8-word connected 9x9 grid for {news_date} after {max_batches} batches (pool={len(valid_pool)}).")
 
 
 def main() -> None:

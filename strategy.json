@@ -1,15 +1,18 @@
 {
-  "version": 0,
+  "version": 2,
   "topic_targets": {
-    "sports": 3,
-    "entertainment": 2,
+    "sports": 2,
+    "entertainment": 3,
     "current_affairs": 3,
     "other": 0
   },
   "sourcing": "mixed",
-  "answer_obviousness": "medium",
-  "clue_specificity": "medium",
+  "answer_difficulty": "hard",
+  "clue_specificity": "vague",
   "clue_style": "Write concise, clear crossword clues grounded in the article facts without giving away the answer.",
-  "lessons_learned": [],
-  "last_change": "Initial baseline strategy: balanced split across fetched topics (sports, entertainment, current_affairs), mixed sourcing, medium difficulty and specificity."
+  "lessons_learned": [
+    "Increase answer obviousness to hard to reduce the solve count down to the target 5-6 range.",
+    "Reduce sports topic targets and make clue specificity vague to curb high sports fan solves while balancing other personas."
+  ],
+  "last_change": "topic_targets: {'sports': 3, 'entertainment': 2, 'current_affairs': 3, 'other': 0} -> {'sports': 2, 'entertainment': 3, 'current_affairs': 3, 'other': 0}; clue_specificity: medium -> vague; lesson added: Reduce sports topic targets and make clue specificity vague to curb high sports fan solves while balancing other persona"
 }

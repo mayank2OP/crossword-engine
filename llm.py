@@ -9,6 +9,34 @@ import config
 
 
 _client = None
+_last_call_ts = 0.0
+MIN_CALL_INTERVAL_SEC = 1.5
+
+
+def _pace_calls() -> None:
+    """Space Gemini calls to stay comfortably under rate limits."""
+    global _last_call_ts
+    now = time.monotonic()
+    wait = MIN_CALL_INTERVAL_SEC - (now - _last_call_ts)
+    if _last_call_ts > 0 and wait > 0:
+        time.sleep(wait)
+    _last_call_ts = time.monotonic()
+
+
+def _extract_status_label(exc: Exception) -> str:
+    """Extract HTTP status code (or 'timeout') for readable retry logs."""
+    if isinstance(exc, TimeoutError):
+        return "timeout"
+    for attr in ("code", "status_code"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, int):
+            return f"HTTP {val}"
+    match = re.search(r"\b(429|500|502|503|504)\b", str(exc))
+    if match:
+        return f"HTTP {match.group(1)}"
+    if "timed out" in str(exc).lower() or "timeout" in str(exc).lower() or "deadline" in str(exc).lower():
+        return "timeout"
+    return type(exc).__name__
 
 
 def _get_client():
@@ -37,25 +65,20 @@ def _strip_code_fence(text: str) -> str:
     return match.group(1).strip() if match else text
 
 
+_RETRY_RE = re.compile(
+    r"\b(?:429|500|502|503|504|resource_exhausted|quota|rate[\s_-]?limit|too many requests|unavailable|timeout|timed out|deadline[\s_-]?exceeded)\b",
+    flags=re.IGNORECASE,
+)
+
+
 def _is_retryable(exc: Exception) -> bool:
     if isinstance(exc, TimeoutError):
         return True
-    msg = str(exc).lower()
-    retry_tokens = (
-        "429",
-        "resource_exhausted",
-        "quota",
-        "rate",
-        "500",
-        "503",
-        "504",
-        "unavailable",
-        "timeout",
-        "timed out",
-        "deadline_exceeded",
-        "deadline exceeded",
-    )
-    return any(tok in msg for tok in retry_tokens)
+    for attr in ("code", "status_code"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, int):
+            return val in (429, 500, 502, 503, 504)
+    return _RETRY_RE.search(str(exc)) is not None
 
 
 def generate_json(
@@ -80,6 +103,7 @@ def generate_json(
     last_err: Optional[Exception] = None
     for attempt in range(1, max_retries + 1):
         try:
+            _pace_calls()
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
@@ -92,7 +116,8 @@ def generate_json(
             if attempt == max_retries or (not isinstance(exc, json.JSONDecodeError) and not _is_retryable(exc)):
                 break
             wait = min(60.0, delay)
-            print(f"  [llm] transient error ({type(exc).__name__}), retry {attempt}/{max_retries - 1} in {wait:.0f}s...")
+            status = _extract_status_label(exc)
+            print(f"  [llm] {status} ({type(exc).__name__}), retry {attempt}/{max_retries - 1} in {wait:.0f}s...", flush=True)
             time.sleep(wait)
             delay = min(60.0, delay * 2)
 

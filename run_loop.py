@@ -90,8 +90,9 @@ def run_training_loop(rounds: int = 5, fresh: bool = False) -> None:
 
         print(f"\n=== Round {round_num}/{rounds} | {news_date} ===")
         strategy = creator.load_strategy(config.STRATEGY_PATH)
+        diff = strategy.get("answer_difficulty") or strategy.get("answer_obviousness", "medium")
         print(f"  Using strategy v{strategy.get('version', 0)}: topics={strategy.get('topic_targets')}, "
-              f"sourcing={strategy.get('sourcing')}, obviousness={strategy.get('answer_obviousness')}")
+              f"sourcing={strategy.get('sourcing')}, difficulty={diff}")
 
         # Load saved puzzle if already generated (never regenerate a saved puzzle)
         puzzle = None

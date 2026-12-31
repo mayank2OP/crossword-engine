@@ -13,7 +13,7 @@ import llm
 
 
 SOURCING_OPTIONS = ("headline", "mixed", "body")
-OBVIOUSNESS_OPTIONS = ("easy", "medium", "hard")
+DIFFICULTY_OPTIONS = ("easy", "medium", "hard")
 SPECIFICITY_OPTIONS = ("vague", "medium", "specific")
 
 
@@ -129,14 +129,18 @@ def apply_bounded_change(current: dict, proposal: dict) -> Tuple[dict, List[str]
             changes.append(f"topic_targets: {current.get('topic_targets')} -> {bounded}")
             nxt["topic_targets"] = bounded
 
+    # Migrate legacy key name cleanly when evolving an older strategy file
+    if "answer_obviousness" in nxt and "answer_difficulty" not in nxt:
+        nxt["answer_difficulty"] = nxt.pop("answer_obviousness")
+
     for field, allowed in (
         ("sourcing", SOURCING_OPTIONS),
-        ("answer_obviousness", OBVIOUSNESS_OPTIONS),
+        ("answer_difficulty", DIFFICULTY_OPTIONS),
         ("clue_specificity", SPECIFICITY_OPTIONS),
     ):
         val = proposal.get(field)
-        if isinstance(val, str) and val in allowed and val != current.get(field):
-            changes.append(f"{field}: {current.get(field)} -> {val}")
+        if isinstance(val, str) and val in allowed and val != nxt.get(field):
+            changes.append(f"{field}: {nxt.get(field)} -> {val}")
             nxt[field] = val
 
     style = proposal.get("clue_style")
@@ -179,7 +183,7 @@ TASK:
 2. Propose a SMALL, bounded update (do NOT rewrite everything at once).
    - topic_targets: integers summing to 8 across fetched topics only ({", ".join(config.FETCHED_TOPICS)}); each may shift by at most ±1
    - sourcing: one of "headline", "mixed", "body"
-   - answer_obviousness: one of "easy", "medium", "hard"
+   - answer_difficulty: one of "easy", "medium", "hard"
    - clue_specificity: one of "vague", "medium", "specific"
    - clue_style: optional short instruction (<= 260 chars)
    - lesson: one concise sentence to remember in future rounds
@@ -189,7 +193,7 @@ Return strictly valid JSON:
   "hypothesis": "<one sentence hypothesis>",
   "topic_targets": {{"sports": ..., "entertainment": ..., "current_affairs": ...}},
   "sourcing": "...",
-  "answer_obviousness": "...",
+  "answer_difficulty": "...",
   "clue_specificity": "...",
   "clue_style": "...",
   "lesson": "<one concise sentence>"

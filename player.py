@@ -170,6 +170,7 @@ def play_persona(
 
     return {
         "persona": persona,
+        "model": config.GEMINI_MODEL,
         "attempts": attempts,
         "gave_up": streak >= limit,
         "words_solved": len(solved),

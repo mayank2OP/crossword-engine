@@ -26,6 +26,7 @@ def test_llm_retries_503_up_to_8_times_capped_at_60s(monkeypatch):
 
     fake_client = SimpleNamespace(models=SimpleNamespace(generate_content=fake_generate_content))
     monkeypatch.setattr(llm, "_get_client", lambda: fake_client)
+    monkeypatch.setattr(llm, "_pace_calls", lambda: None)
     monkeypatch.setattr(time, "sleep", lambda s: sleeps.append(s))
 
     result = llm.generate_json("ping", temperature=0.0)
@@ -47,6 +48,7 @@ def test_llm_treats_timeout_as_retryable(monkeypatch):
 
     fake_client = SimpleNamespace(models=SimpleNamespace(generate_content=fake_generate_content))
     monkeypatch.setattr(llm, "_get_client", lambda: fake_client)
+    monkeypatch.setattr(llm, "_pace_calls", lambda: None)
     monkeypatch.setattr(time, "sleep", lambda s: sleeps.append(s))
 
     assert llm.generate_json("ping", temperature=0.0) == {"ok": True}
@@ -84,7 +86,7 @@ def test_run_loop_resumes_without_regenerating_or_replaying(tmp_path, monkeypatc
         "version": 0,
         "topic_targets": {"sports": 3, "entertainment": 2, "current_affairs": 3, "other": 0},
         "sourcing": "mixed",
-        "answer_obviousness": "medium",
+        "answer_difficulty": "medium",
         "clue_specificity": "medium",
         "clue_style": "Clear clues.",
         "lessons_learned": [],

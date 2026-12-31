@@ -127,4 +127,5 @@ def test_full_play_output_passes_check_puzzle():
     for p in plays:
         assert p["gave_up"] is True
         assert p["words_solved"] == 0
+        assert p["model"] == config.GEMINI_MODEL
         assert len(p["attempts"]) == config.PERSONA_LIMITS[p["persona"]]
