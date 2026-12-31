@@ -92,10 +92,9 @@ def _normalize_article(item: dict, news_date: str, category: str, topic: str) ->
 
 def fetch_news(
     news_date: str,
-    articles_per_category: int = 20,
     api_key: Optional[str] = None,
 ) -> List[dict]:
-    """Fetch English news for `news_date` into memory only (reused within this run)."""
+    """Fetch English news for `news_date` using 3 searches, kept strictly in memory."""
     date.fromisoformat(news_date)
 
     if news_date in _MEMORY_CACHE:
@@ -114,13 +113,13 @@ def fetch_news(
     total_points = 0.0
     last_left: Optional[str] = None
 
-    for category, topic in config.WORLD_NEWS_CATEGORY_QUERIES.items():
+    for categories_csv, topic, count in config.WORLD_NEWS_CATEGORY_QUERIES:
         params = {
             "language": "en",
-            "categories": category,
+            "categories": categories_csv,
             "earliest-publish-date": f"{news_date} 00:00:00",
             "latest-publish-date": f"{news_date} 23:59:59",
-            "number": articles_per_category,
+            "number": count,
             "sort": "publish-time",
         }
         resp = _get_with_backoff(params, api_key=key)
@@ -135,7 +134,7 @@ def fetch_news(
 
         items = (resp.json() or {}).get("news") or []
         for item in items:
-            art = _normalize_article(item, news_date, category=category, topic=topic)
+            art = _normalize_article(item, news_date, category=categories_csv, topic=topic)
             if art is None or art["url"] in seen_urls:
                 continue
             body_sig = hashlib.sha256(art["body_text"][:400].encode("utf-8")).hexdigest()
@@ -167,10 +166,9 @@ def summarize_articles(articles: List[dict]) -> Dict[str, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch one day's news into memory (no disk cache).")
     parser.add_argument("news_date", help="Date in YYYY-MM-DD format")
-    parser.add_argument("--per-category", type=int, default=20, help="Results per category")
     args = parser.parse_args()
 
-    articles = fetch_news(args.news_date, articles_per_category=args.per_category)
+    articles = fetch_news(args.news_date)
     print(f"By puzzle topic: {summarize_articles(articles)}")
 
 

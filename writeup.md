@@ -25,7 +25,7 @@
 > **[TO BE FILLED FROM REAL RUN]** Paste the real table and honest verdict from `runs/eval/eval_report.md` after running `python evaluate.py --plays 3`. Report honestly if it did not improve or results were mixed.
 
 ## 6. Final unseen run
-> **[TO BE FILLED FROM REAL RUN]** Record the `check_puzzle.py` pass output and per-persona `words_solved` for `runs/final/final-1.json`, `final-2.json`, and `final-3.json` after running `python run_final.py` (once `2027-01-02` news is published).
+> **[TO BE FILLED FROM REAL RUN]** Record the `check_puzzle.py` pass output and per-persona `words_solved` for `runs/final/final-1.json`, `final-2.json`, and `final-3.json` after running `python run_final.py` on `2026-12-29`, `2026-12-30`, and `2026-12-31`.
 
 ## 7. Where the player is unlike a real person
 - **LLM world knowledge vs. reading filter:** Even when restricted to headlines only for off-topic articles, Gemini can still answer general-knowledge clues (e.g., generic words like `MEDAL`, `ALBUM`, `MERGER`) without reading the body.

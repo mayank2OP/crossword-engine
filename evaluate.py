@@ -1,4 +1,4 @@
-"""Evaluate baseline vs final strategy on the 3 held-out evaluation days.
+"""Evaluate baseline vs final strategy on the held-out evaluation days.
 
 Usage:
     python evaluate.py

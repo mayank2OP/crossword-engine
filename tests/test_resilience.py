@@ -219,3 +219,46 @@ def test_audit_player_prompts_passes_clean_and_catches_leaks(monkeypatch):
         assert False, "Expected RuntimeError for forbidden body leak"
     except RuntimeError as exc:
         assert "forbidden_body_leaks" in str(exc)
+
+
+def test_news_uses_3_combined_queries_and_in_memory_cache(monkeypatch):
+    seen_params = []
+    news._MEMORY_CACHE.clear()
+
+    def fake_get(params, api_key, max_retries=4):
+        seen_params.append(dict(params))
+        cats = params["categories"]
+        body = (
+            f"English article body for {cats} with plenty of standard ASCII words "
+            "describing real news events happening on the target day in detail."
+        )
+        return SimpleNamespace(
+            headers={"X-API-Quota-Request": "1.2", "X-API-Quota-Left": "48.8"},
+            json=lambda: {
+                "news": [
+                    {
+                        "id": f"id-{cats}",
+                        "title": f"English headline for {cats}",
+                        "url": f"https://example.com/{cats.replace(',', '-')}",
+                        "publish_date": "2026-12-27 10:00:00",
+                        "text": body,
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(news, "_get_with_backoff", fake_get)
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+
+    first = news.fetch_news("2026-12-27", api_key="mock-key")
+    second = news.fetch_news("2026-12-27", api_key="mock-key")
+
+    assert len(seen_params) == 3
+    assert [(p["categories"], p["number"]) for p in seen_params] == [
+        ("sports", 20),
+        ("entertainment", 20),
+        ("politics,business,technology", 30),
+    ]
+    assert {a["topic"] for a in first} == {"sports", "entertainment", "current_affairs"}
+    assert second is first
+    news._MEMORY_CACHE.clear()

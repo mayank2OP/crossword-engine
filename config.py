@@ -39,16 +39,16 @@ PERSONA_FULL_TEXT_TOPICS = {
     "current_affairs_fan": {"current_affairs"},
 }
 
-# World News API category -> our puzzle topics (in-memory only; never stored to disk)
-WORLD_NEWS_CATEGORY_QUERIES = {
-    "sports": "sports",
-    "entertainment": "entertainment",
-    "politics": "current_affairs",
-    "business": "current_affairs",
-    "technology": "current_affairs",
-}
+# World News API 3-query plan per date: (categories CSV, puzzle topic, max results).
+# Combines politics,business,technology (OR filter) to cut daily cost from ~5.8 to <=3.7 pts/date.
+# Articles stay strictly in memory only (never stored to disk).
+WORLD_NEWS_CATEGORY_QUERIES = [
+    ("sports", "sports", 20),
+    ("entertainment", "entertainment", 20),
+    ("politics,business,technology", "current_affairs", 30),
+]
 
-FETCHED_TOPICS = tuple(dict.fromkeys(WORLD_NEWS_CATEGORY_QUERIES.values()))
+FETCHED_TOPICS = tuple(dict.fromkeys(topic for _, topic, _ in WORLD_NEWS_CATEGORY_QUERIES))
 
 # API settings
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
@@ -68,11 +68,10 @@ TRAIN_DATES = [
 EVAL_DATES = [
     "2026-12-27",
     "2026-12-28",
-    "2026-12-29",
 ]
 
 FINAL_DATES = [
+    "2026-12-29",
+    "2026-12-30",
     "2026-12-31",
-    "2027-01-01",
-    "2027-01-02",
 ]
