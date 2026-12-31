@@ -205,7 +205,8 @@ def build_grid(
     if len(unique) < target_count:
         return None
 
-    # Sort longest words first, then by letter commonality inside the pool
+    # Sort by letter-overlap score first so highly connectable words seed and fill first.
+    # Avoid putting rare-letter long words like QUANTUM ahead of easy-to-cross words.
     freq: Dict[str, int] = {}
     for c in unique:
         for ch in set(c["answer"]):
@@ -213,7 +214,7 @@ def build_grid(
 
     ordered = sorted(
         unique,
-        key=lambda c: (len(c["answer"]), sum(freq[ch] for ch in set(c["answer"]))),
+        key=lambda c: (sum(freq[ch] for ch in set(c["answer"])), -abs(len(c["answer"]) - 5)),
         reverse=True,
     )
 
@@ -233,9 +234,20 @@ def build_grid(
             ch = grid[y][x]
             letter_cells[ch].remove((y, x))
 
+    # Cap per-word placements and per-seed work so one dead-end seed cannot exhaust the time limit.
+    center = SIZE // 2
+    per_seed_nodes = 2500
+    nodes_left = per_seed_nodes
+
+    def _score_placement(item: Tuple[int, int, str]) -> int:
+        sr, sc, _ = item
+        return abs(sr - center) + abs(sc - center)
+
     def backtrack(count: int) -> bool:
-        if time.monotonic() > deadline:
+        nonlocal nodes_left
+        if nodes_left <= 0 or time.monotonic() > deadline:
             return False
+        nodes_left -= 1
         if count == target_count:
             return True
 
@@ -243,6 +255,7 @@ def build_grid(
         if len(ordered) - len(used_indices) < remaining_slots:
             return False
 
+        # Try candidates that already have crossing placements on the grid.
         for idx, cand in enumerate(ordered):
             if idx in used_indices:
                 continue
@@ -250,7 +263,8 @@ def build_grid(
             placements = _find_crossing_placements(grid, word, letter_cells)
             if not placements:
                 continue
-            for sr, sc, direction in placements:
+            placements.sort(key=_score_placement)
+            for sr, sc, direction in placements[:6]:
                 added = _place(grid, word, sr, sc, direction)
                 add_letter_cells(added)
                 used_indices.add(idx)
@@ -263,13 +277,14 @@ def build_grid(
                 used_indices.remove(idx)
                 remove_letter_cells(added)
                 _undo(grid, added)
-                if time.monotonic() > deadline:
+                if nodes_left <= 0 or time.monotonic() > deadline:
                     return False
         return False
 
     # Try seeding with the first several candidates near the center row/col
-    center = SIZE // 2
-    for seed_idx in range(min(len(ordered), 6)):
+    for seed_idx in range(min(len(ordered), len(ordered))):
+        if time.monotonic() > deadline:
+            break
         seed = ordered[seed_idx]
         word = seed["answer"]
         start_c = (SIZE - len(word)) // 2
@@ -281,6 +296,7 @@ def build_grid(
         for sr, sc, direction in seed_positions:
             if not _can_place(grid, word, sr, sc, direction, require_cross=False):
                 continue
+            nodes_left = per_seed_nodes
             added = _place(grid, word, sr, sc, direction)
             add_letter_cells(added)
             used_indices.add(seed_idx)
