@@ -12,11 +12,15 @@ from pathlib import Path
 import check_puzzle
 import config
 import creator
+import llm
 import news
 import player
 
 
 def run_final(strategy_path: Path) -> None:
+    # Check Gemini BEFORE spending any World News API points
+    llm.check_gemini_connection()
+
     config.FINAL_DIR.mkdir(parents=True, exist_ok=True)
     config.STRATEGIES_DIR.mkdir(parents=True, exist_ok=True)
 

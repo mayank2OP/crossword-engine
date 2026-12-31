@@ -14,6 +14,7 @@ from typing import Dict, List
 import check_puzzle
 import config
 import creator
+import llm
 import news
 import player
 
@@ -116,6 +117,9 @@ def _write_report(summary: dict, plays_per_day: int, dates: List[str], out_path:
 
 
 def run_evaluation(final_strategy_path: Path, plays_per_day: int = 3) -> dict:
+    # Check Gemini BEFORE spending any World News API points
+    llm.check_gemini_connection()
+
     config.EVAL_DIR.mkdir(parents=True, exist_ok=True)
     strategies = {
         "baseline": json.loads((config.STRATEGIES_DIR / "baseline.json").read_text(encoding="utf-8")),
@@ -124,11 +128,12 @@ def run_evaluation(final_strategy_path: Path, plays_per_day: int = 3) -> dict:
 
     all_records: Dict[str, List[dict]] = {"baseline": [], "final": []}
 
-    for label, strategy in strategies.items():
-        for news_date in config.EVAL_DATES:
+    # Loop by date first so each date's news is fetched ONCE and reused in memory for both strategies.
+    for news_date in config.EVAL_DATES:
+        articles = news.fetch_news(news_date)
+        for label, strategy in strategies.items():
             puzzle_path = config.EVAL_DIR / f"{label}_{news_date}_puzzle.json"
             plays_path = config.EVAL_DIR / f"{label}_{news_date}_plays.json"
-            articles = news.fetch_news(news_date)
 
             if puzzle_path.exists():
                 puzzle = json.loads(puzzle_path.read_text(encoding="utf-8"))

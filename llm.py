@@ -76,3 +76,17 @@ def generate_json(
             delay *= 2
 
     raise RuntimeError(f"Gemini call failed after {max_retries} attempts: {last_err}")
+
+
+def check_gemini_connection(model: Optional[str] = None) -> None:
+    """Verify GEMINI_API_KEY and GEMINI_MODEL work with one tiny request before any news call."""
+    model_name = model or config.GEMINI_MODEL
+    data = generate_json(
+        'Reply with strictly valid JSON: {"ok": true}',
+        temperature=0.0,
+        max_retries=2,
+        model=model_name,
+    )
+    if not isinstance(data, dict) or not data.get("ok"):
+        raise RuntimeError(f"Unexpected Gemini health-check response from {model_name}: {data!r}")
+    print(f"[check] GEMINI_API_KEY OK (model={model_name})")

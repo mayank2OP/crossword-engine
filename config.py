@@ -39,35 +39,34 @@ PERSONA_FULL_TEXT_TOPICS = {
     "current_affairs_fan": {"current_affairs"},
 }
 
-# NewsAPI.ai (Event Registry) category URIs -> our 4 puzzle topics
-EVENT_REGISTRY_CATEGORY_QUERIES = {
-    "sports": ("news/Sports", "sports"),
-    "entertainment": ("news/Arts_and_Entertainment", "entertainment"),
-    "politics": ("news/Politics", "current_affairs"),
-    "business": ("news/Business", "current_affairs"),
-    "tech": ("news/Technology", "current_affairs"),
+# World News API category -> our puzzle topics (in-memory only; never stored to disk)
+WORLD_NEWS_CATEGORY_QUERIES = {
+    "sports": "sports",
+    "entertainment": "entertainment",
+    "politics": "current_affairs",
+    "business": "current_affairs",
+    "technology": "current_affairs",
 }
 
 # API settings
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
-NEWSAPI_AI_KEY = os.getenv("NEWSAPI_AI_KEY") or os.getenv("EVENT_REGISTRY_API_KEY", "")
-EVENT_REGISTRY_ARTICLES_URL = "https://eventregistry.org/api/v1/article/getArticles"
-EVENT_REGISTRY_USAGE_URL = "https://eventregistry.org/api/v1/usage"
+WORLD_NEWS_API_KEY = os.getenv("WORLD_NEWS_API_KEY", "")
+WORLD_NEWS_API_URL = "https://api.worldnewsapi.com/search-news"
 
 # Disjoint date splits (YYYY-MM-DD)
 TRAIN_DATES = [
-    "2026-12-20",
-    "2026-12-21",
     "2026-12-22",
     "2026-12-23",
     "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
 ]
 
 EVAL_DATES = [
-    "2026-12-25",
-    "2026-12-26",
     "2026-12-27",
+    "2026-12-28",
+    "2026-12-29",
 ]
 
 FINAL_DATES = [

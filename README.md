@@ -1,6 +1,6 @@
 # A Crossword Engine That Learns
 
-Turns one day's Guardian news into a connected **9×9 crossword with 8 words**, plays it as three personas (`sports_fan`, `entertainment_fan`, `current_affairs_fan`), and iteratively updates `strategy.json` over 5 rounds so every persona lands near **5–6 words solved**.
+Turns one day's English news (via World News API, kept strictly in memory) into a connected **9×9 crossword with 8 words**, plays it as three personas (`sports_fan`, `entertainment_fan`, `current_affairs_fan`), and iteratively updates `strategy.json` over 5 rounds so every persona lands near **5–6 words solved**.
 
 ## Setup
 
@@ -10,8 +10,10 @@ Turns one day's Guardian news into a connected **9×9 crossword with 8 words**, 
    ```
 2. Copy `.env.example` to `.env` and fill in your keys (never commit `.env`):
    - `GEMINI_API_KEY` — from [Google AI Studio](https://aistudio.google.com/)
-   - `GUARDIAN_API_KEY` — free key from [The Guardian Open Platform](https://open-platform.theguardian.com/access/)
+   - `WORLD_NEWS_API_KEY` — from [World News API](https://worldnewsapi.com/) (free tier: 50 points/day; ~5.8 points per day-fetch)
    - `GEMINI_MODEL` — optional override (default in `config.py`: `gemini-3-flash-preview`)
+
+> **Why no disk cache for news?** World News API standard terms prohibit storing/archiving API article text. `news.py` fetches each date once per Python run and keeps articles strictly in memory (filtering out non-English leaks, deduplicating bodies, and trimming long scrapes).
 
 ## Run tests (offline, no API keys needed)
 
@@ -23,12 +25,14 @@ Covers grid backtracking, numbering, connectivity, candidate validation, clue-le
 
 ## Run the pipeline
 
+Each pipeline script runs a tiny Gemini health check (`llm.check_gemini_connection()`) **before** spending any World News API points.
+
 ### 1. Learning loop (5 training days, one command)
 ```powershell
-python run_loop.py
+python run_loop.py --rounds 1   # 1-round smoke test first
+python run_loop.py              # full 5-round loop (resumes completed rounds)
 ```
-- Uses `TRAIN_DATES` (`2026-12-20` to `2026-12-24`).
-- Caches daily Guardian articles in `cache/news/YYYY-MM-DD.json`.
+- Uses `TRAIN_DATES` (`2026-12-22` to `2026-12-26`).
 - Saves every strategy version (`strategies/v000.json` … `v005.json`), updates `strategy.json`, validates every puzzle with `check_puzzle.py`, and writes `runs/improvement_log.md`.
 - Resumable if interrupted; pass `--fresh` to wipe prior training rounds and start over from `strategies/baseline.json`.
 
@@ -36,8 +40,8 @@ python run_loop.py
 ```powershell
 python evaluate.py --plays 3
 ```
-- Uses `EVAL_DATES` (`2026-12-25` to `2026-12-27`).
-- Compares `strategies/baseline.json` against `strategy.json` (or `--final <path>`).
+- Uses `EVAL_DATES` (`2026-12-27` to `2026-12-29`).
+- Fetches each eval date once in memory and reuses it for both strategies.
 - Writes `runs/eval/eval_results.json` and `runs/eval/eval_report.md`.
 
 ### 3. Final unseen run (3 puzzles)
@@ -52,8 +56,8 @@ python check_puzzle.py runs/final/final-1.json runs/final/final-2.json runs/fina
 
 | Split | Dates | Purpose |
 |---|---|---|
-| Train (5) | `2026-12-20` – `2026-12-24` | 5-round learning loop |
-| Eval (3) | `2026-12-25` – `2026-12-27` | Compare baseline vs final strategy |
+| Train (5) | `2026-12-22` – `2026-12-26` | 5-round learning loop |
+| Eval (3) | `2026-12-27` – `2026-12-29` | Compare baseline vs final strategy |
 | Final (3) | `2026-12-31`, `2027-01-01`, `2027-01-02` | Frozen final deliverables |
 
 ## Assumptions recorded
