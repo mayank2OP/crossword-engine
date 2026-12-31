@@ -1,0 +1,15 @@
+{
+  "version": 0,
+  "topic_targets": {
+    "sports": 3,
+    "entertainment": 2,
+    "current_affairs": 3,
+    "other": 0
+  },
+  "sourcing": "mixed",
+  "answer_obviousness": "medium",
+  "clue_specificity": "medium",
+  "clue_style": "Write concise, clear crossword clues grounded in the article facts without giving away the answer.",
+  "lessons_learned": [],
+  "last_change": "Initial baseline strategy: balanced split across fetched topics (sports, entertainment, current_affairs), mixed sourcing, medium difficulty and specificity."
+}

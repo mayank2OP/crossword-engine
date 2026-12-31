@@ -92,17 +92,18 @@ def compute_stats(puzzle: dict) -> dict:
 
 
 def _normalize_topic_targets(old_targets: Dict[str, int], proposed: Dict[str, int]) -> Dict[str, int]:
-    """Clamp each topic target to within ±1 of `old_targets` and ensure sum == WORD_COUNT."""
-    updated: Dict[str, int] = {}
-    for t in config.TOPICS:
+    """Clamp each fetched topic target to ±1, lock unfetched topics at 0, and sum to WORD_COUNT."""
+    active = config.FETCHED_TOPICS
+    updated: Dict[str, int] = {t: 0 for t in config.TOPICS}
+    for t in active:
         prev = int(old_targets.get(t, 2))
         raw = int(proposed.get(t, prev))
         clamped = max(0, min(prev + 1, max(prev - 1, raw)))
         updated[t] = clamped
 
-    # Rebalance softly so total equals WORD_COUNT (8)
-    total = sum(updated.values())
-    order = sorted(config.TOPICS, key=lambda t: updated[t], reverse=(total > config.WORD_COUNT))
+    # Rebalance softly across fetched topics only so total equals WORD_COUNT (8)
+    total = sum(updated[t] for t in active)
+    order = sorted(active, key=lambda t: updated[t], reverse=(total > config.WORD_COUNT))
     idx = 0
     while total != config.WORD_COUNT and idx < 20:
         t = order[idx % len(order)]
@@ -176,7 +177,7 @@ THIS ROUND'S STATS (computed in code from the actual plays):
 TASK:
 1. State ONE clear, evidence-based hypothesis explaining what helped or hurt personas relative to the 5-6 target.
 2. Propose a SMALL, bounded update (do NOT rewrite everything at once).
-   - topic_targets: integers summing to 8 (each topic may shift by at most ±1)
+   - topic_targets: integers summing to 8 across fetched topics only ({", ".join(config.FETCHED_TOPICS)}); each may shift by at most ±1
    - sourcing: one of "headline", "mixed", "body"
    - answer_obviousness: one of "easy", "medium", "hard"
    - clue_specificity: one of "vague", "medium", "specific"
@@ -186,7 +187,7 @@ TASK:
 Return strictly valid JSON:
 {{
   "hypothesis": "<one sentence hypothesis>",
-  "topic_targets": {{"sports": ..., "entertainment": ..., "current_affairs": ..., "other": ...}},
+  "topic_targets": {{"sports": ..., "entertainment": ..., "current_affairs": ...}},
   "sourcing": "...",
   "answer_obviousness": "...",
   "clue_specificity": "...",

@@ -20,8 +20,10 @@ import player
 import reflect
 
 
-def _write_improvement_log(records: List[dict], path: Path = config.IMPROVEMENT_LOG_PATH) -> None:
+def _write_improvement_log(records: List[dict], path: Path = None) -> None:
     """Write runs/improvement_log.md with one entry per round."""
+    if path is None:
+        path = config.IMPROVEMENT_LOG_PATH
     lines = [
         "# Improvement Log",
         "",
@@ -82,7 +84,7 @@ def run_training_loop(rounds: int = 5, fresh: bool = False) -> None:
         puzzle_id = f"train-{round_num}"
 
         if puzzle_path.exists() and reflection_path.exists():
-            print(f"[Round {round_num}/{rounds} | {news_date}] Resuming from saved output.")
+            print(f"[Round {round_num}/{rounds} | {news_date}] Already complete; skipping.")
             records.append(json.loads(reflection_path.read_text(encoding="utf-8")))
             continue
 
@@ -91,21 +93,41 @@ def run_training_loop(rounds: int = 5, fresh: bool = False) -> None:
         print(f"  Using strategy v{strategy.get('version', 0)}: topics={strategy.get('topic_targets')}, "
               f"sourcing={strategy.get('sourcing')}, obviousness={strategy.get('answer_obviousness')}")
 
-        # 1. News (in-memory only, fetched once per run)
-        articles = news.fetch_news(news_date)
-        print(f"  News pool: {len(articles)} articles {news.summarize_articles(articles)}")
+        # Load saved puzzle if already generated (never regenerate a saved puzzle)
+        puzzle = None
+        if puzzle_path.exists():
+            puzzle = json.loads(puzzle_path.read_text(encoding="utf-8"))
+            puzzle.setdefault("plays", [])
+            print(f"  [resume] loaded saved puzzle ({len(puzzle['plays'])}/3 personas done)")
 
-        # 2. Create puzzle (never pre-tested on player)
-        puzzle = creator.create_puzzle(news_date, puzzle_id, articles, strategy)
+        done_personas = {p["persona"] for p in puzzle["plays"]} if puzzle else set()
+        remaining_personas = [p for p in config.PERSONA_LIMITS if p not in done_personas]
 
-        # 3. Play independently as all 3 personas
-        puzzle["plays"] = player.play_all_personas(puzzle, articles)
+        # Fetch news ONLY if this date still needs puzzle creation or persona plays
+        articles = None
+        if puzzle is None or remaining_personas:
+            articles = news.fetch_news(news_date)
+            print(f"  News pool: {len(articles)} articles {news.summarize_articles(articles)}")
+
+        # 2. Create puzzle and save immediately before playing
+        if puzzle is None:
+            puzzle = creator.create_puzzle(news_date, puzzle_id, articles, strategy)
+            puzzle["plays"] = []
+            puzzle_path.write_text(json.dumps(puzzle, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"  [save] puzzle saved -> {puzzle_path}")
+
+        # 3. Play each unfinished persona and save immediately after each finishes
+        for persona in remaining_personas:
+            print(f"  Playing {persona}...")
+            play = player.play_persona(persona, puzzle, articles)
+            puzzle["plays"].append(play)
+            puzzle_path.write_text(json.dumps(puzzle, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"  [save] {persona}={play['words_solved']}/8 (gave_up={play['gave_up']}) saved")
 
         # 4. Validate with official checker
         errs = check_puzzle.check(puzzle)
         if errs:
             raise RuntimeError(f"Round {round_num} puzzle failed check_puzzle.py: {errs}")
-        puzzle_path.write_text(json.dumps(puzzle, indent=2, ensure_ascii=False), encoding="utf-8")
 
         solved_summary = ", ".join(f"{p['persona']}={p['words_solved']}/8" for p in puzzle["plays"])
         print(f"  Plays: {solved_summary}")

@@ -48,6 +48,8 @@ WORLD_NEWS_CATEGORY_QUERIES = {
     "technology": "current_affairs",
 }
 
+FETCHED_TOPICS = tuple(dict.fromkeys(WORLD_NEWS_CATEGORY_QUERIES.values()))
+
 # API settings
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")

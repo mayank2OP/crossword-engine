@@ -59,7 +59,8 @@ def _build_creator_prompt(
     lessons = strategy.get("lessons_learned") or []
     lessons_text = "\n".join(f"- {l}" for l in lessons) if lessons else "- None yet."
 
-    targets = strategy.get("topic_targets", {})
+    raw_targets = strategy.get("topic_targets", {})
+    targets = {t: raw_targets.get(t, 0) for t in config.FETCHED_TOPICS}
     sourcing = strategy.get("sourcing", "mixed")
     obviousness = strategy.get("answer_obviousness", "medium")
     specificity = strategy.get("clue_specificity", "medium")

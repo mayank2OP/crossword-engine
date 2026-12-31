@@ -43,10 +43,10 @@ def generate_json(
     prompt: str,
     system_instruction: Optional[str] = None,
     temperature: float = 0.4,
-    max_retries: int = 4,
+    max_retries: int = 8,
     model: Optional[str] = None,
 ) -> Any:
-    """Call Gemini and return parsed JSON, retrying transient errors with backoff."""
+    """Call Gemini and return parsed JSON, retrying 429/503/transient errors up to 8 times (cap 60s)."""
     from google.genai import types
 
     client = _get_client()
@@ -72,8 +72,10 @@ def generate_json(
             last_err = exc
             if attempt == max_retries or (not isinstance(exc, json.JSONDecodeError) and not _is_retryable(exc)):
                 break
-            time.sleep(delay)
-            delay *= 2
+            wait = min(60.0, delay)
+            print(f"  [llm] transient error ({type(exc).__name__}), retry {attempt}/{max_retries - 1} in {wait:.0f}s...")
+            time.sleep(wait)
+            delay = min(60.0, delay * 2)
 
     raise RuntimeError(f"Gemini call failed after {max_retries} attempts: {last_err}")
 
@@ -84,7 +86,7 @@ def check_gemini_connection(model: Optional[str] = None) -> None:
     data = generate_json(
         'Reply with strictly valid JSON: {"ok": true}',
         temperature=0.0,
-        max_retries=2,
+        max_retries=8,
         model=model_name,
     )
     if not isinstance(data, dict) or not data.get("ok"):
