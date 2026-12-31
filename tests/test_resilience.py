@@ -176,3 +176,46 @@ def test_run_loop_resumes_without_regenerating_or_replaying(tmp_path, monkeypatc
     prev_news = counts["news"]
     run_loop.run_training_loop(rounds=1)
     assert counts["news"] == prev_news, "Completed round must not refetch news"
+
+
+def test_audit_player_prompts_passes_clean_and_catches_leaks(monkeypatch):
+    sample = json.loads((Path(__file__).resolve().parent.parent / "sample_puzzle.json").read_text(encoding="utf-8"))
+    articles = [
+        {
+            "title": w["source"]["title"],
+            "url": w["source"]["url"],
+            "published_date": w["source"]["published_date"],
+            "topic": w["topic"],
+            "body_text": (
+                "Intro text padding. " * 15
+                + f"UNIQUEFORBIDDENMARKER_{w['topic'].upper()}_12345678901234567890 "
+                + "More padding. " * 10
+            ),
+        }
+        for w in sample["words"]
+    ]
+
+    # Clean path must pass
+    run_loop.audit_player_prompts(sample, articles)
+
+    # Answer leak inside clue must fail clearly
+    leaky_puzzle = json.loads(json.dumps(sample))
+    leaky_puzzle["words"][0]["clue"] = f"Clearly mentions {leaky_puzzle['words'][0]['answer'].lower()} here"
+    try:
+        run_loop.audit_player_prompts(leaky_puzzle, articles)
+        assert False, "Expected RuntimeError for answer leak"
+    except RuntimeError as exc:
+        assert "audit FAILED" in str(exc)
+
+    # Forbidden body leak must fail clearly
+    orig_builder = player.build_allowed_news_context
+    monkeypatch.setattr(
+        player,
+        "build_allowed_news_context",
+        lambda persona, arts: orig_builder(persona, arts) + "\n" + arts[0]["body_text"],
+    )
+    try:
+        run_loop.audit_player_prompts(sample, articles)
+        assert False, "Expected RuntimeError for forbidden body leak"
+    except RuntimeError as exc:
+        assert "forbidden_body_leaks" in str(exc)

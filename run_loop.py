@@ -7,7 +7,7 @@ Usage:
 
 import argparse
 import json
-import shutil
+import re
 from pathlib import Path
 from typing import List
 
@@ -18,6 +18,68 @@ import llm
 import news
 import player
 import reflect
+
+
+def audit_player_prompts(puzzle: dict, articles: List[dict]) -> None:
+    """Verify no answers leak into clues and no forbidden off-topic body text reaches any persona."""
+    remaining_clues = [
+        {
+            "id": w["id"],
+            "direction": w["direction"],
+            "clue": w["clue"],
+            "length": len(w["answer"]),
+            "pattern": "_" * len(w["answer"]),
+        }
+        for w in puzzle["words"]
+    ]
+    failures: List[str] = []
+
+    for persona in config.PERSONA_LIMITS:
+        allowed_news = player.build_allowed_news_context(persona, articles)
+        prompt = player.build_turn_prompt(persona, allowed_news, remaining_clues)
+        clue_section = prompt.split("REMAINING CLUES", 1)[1] if "REMAINING CLUES" in prompt else prompt
+        normalized_clues = re.sub(r"[^a-z]", "", clue_section.lower())
+
+        answer_leaks = [
+            w["answer"]
+            for w in puzzle["words"]
+            if w["answer"].lower() in normalized_clues
+        ]
+
+        allowed_topics = config.PERSONA_FULL_TEXT_TOPICS[persona]
+        allowed_corpus = " ".join(
+            f"{a.get('title', '')} {a.get('body_text', '')}"
+            for a in articles
+            if a.get("topic") in allowed_topics
+        )
+        body_leaks: List[str] = []
+        for art in articles:
+            if art.get("topic") in allowed_topics:
+                continue
+            body = art.get("body_text", "")
+            title_low = art.get("title", "").lower()
+            for start in range(200, max(201, len(body) - 80), 120):
+                snippet = body[start : start + 60].strip()
+                if (
+                    len(snippet) >= 40
+                    and snippet.lower() not in title_low
+                    and snippet not in allowed_corpus
+                ):
+                    if snippet in prompt:
+                        body_leaks.append(f"{art.get('topic')}:{snippet[:30]}")
+                    break
+
+        if answer_leaks or body_leaks:
+            failures.append(
+                f"{persona}: answer_leaks={answer_leaks}, forbidden_body_leaks={body_leaks[:3]}"
+            )
+        else:
+            print(f"  [audit] {persona}: PASS (answer_leaks=0, forbidden_body_leaks=0)")
+
+    if failures:
+        raise RuntimeError(
+            "Player prompt leak audit FAILED before calling the player: " + "; ".join(failures)
+        )
 
 
 def _write_improvement_log(records: List[dict], path: Path = None) -> None:
@@ -116,6 +178,10 @@ def run_training_loop(rounds: int = 5, fresh: bool = False) -> None:
             puzzle["plays"] = []
             puzzle_path.write_text(json.dumps(puzzle, indent=2, ensure_ascii=False), encoding="utf-8")
             print(f"  [save] puzzle saved -> {puzzle_path}")
+
+        # In Round 1, audit real player prompts on the already-fetched articles before any player call
+        if round_num == 1 and remaining_personas:
+            audit_player_prompts(puzzle, articles)
 
         # 3. Play each unfinished persona and save immediately after each finishes
         for persona in remaining_personas:
