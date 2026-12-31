@@ -157,8 +157,16 @@ def play_persona(
             solved.add(chosen_id)
             _fill_board(words_by_id[chosen_id], board)
             streak = 0
+            status = "CORRECT"
         else:
             streak += 1
+            status = "MISS"
+
+        print(
+            f"    [{persona}] {len(attempts)}/{len(words_by_id)} "
+            f"{chosen_id} -> {guess or '(blank)'} | {status} (streak={streak}/{limit})",
+            flush=True,
+        )
 
     return {
         "persona": persona,

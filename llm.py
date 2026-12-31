@@ -22,8 +22,12 @@ def _get_client():
             "(get a key from Google AI Studio: https://aistudio.google.com/)."
         )
     from google import genai
+    from google.genai import types
 
-    _client = genai.Client(api_key=config.GEMINI_API_KEY)
+    _client = genai.Client(
+        api_key=config.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=60_000),
+    )
     return _client
 
 
@@ -34,8 +38,23 @@ def _strip_code_fence(text: str) -> str:
 
 
 def _is_retryable(exc: Exception) -> bool:
+    if isinstance(exc, TimeoutError):
+        return True
     msg = str(exc).lower()
-    retry_tokens = ("429", "resource_exhausted", "quota", "rate", "500", "503", "504", "unavailable", "timeout")
+    retry_tokens = (
+        "429",
+        "resource_exhausted",
+        "quota",
+        "rate",
+        "500",
+        "503",
+        "504",
+        "unavailable",
+        "timeout",
+        "timed out",
+        "deadline_exceeded",
+        "deadline exceeded",
+    )
     return any(tok in msg for tok in retry_tokens)
 
 

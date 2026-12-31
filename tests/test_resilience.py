@@ -35,6 +35,25 @@ def test_llm_retries_503_up_to_8_times_capped_at_60s(monkeypatch):
     assert sleeps == [2.0, 4.0, 8.0, 16.0, 32.0, 60.0, 60.0]
 
 
+def test_llm_treats_timeout_as_retryable(monkeypatch):
+    sleeps = []
+    calls = {"n": 0}
+
+    def fake_generate_content(**_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise TimeoutError("request timed out after 60s")
+        return SimpleNamespace(text='{"ok": true}')
+
+    fake_client = SimpleNamespace(models=SimpleNamespace(generate_content=fake_generate_content))
+    monkeypatch.setattr(llm, "_get_client", lambda: fake_client)
+    monkeypatch.setattr(time, "sleep", lambda s: sleeps.append(s))
+
+    assert llm.generate_json("ping", temperature=0.0) == {"ok": True}
+    assert calls["n"] == 2
+    assert sleeps == [2.0]
+
+
 def test_reflect_keeps_unfetched_other_topic_at_zero():
     base = {
         "sports": 3,
