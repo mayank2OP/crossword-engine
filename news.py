@@ -19,8 +19,21 @@ import config
 
 
 _TAG_RE = re.compile(r"<[^>]+>")
+_BULLETIN_TITLE_RE = re.compile(
+    r"\b(?:headlines?|bulletins?|roundups?|news\s*briefings?|daily\s*briefings?|morning\s*briefings?|evening\s*briefings?|news\s*digest|top\s*stories|news\s*summary)\b",
+    flags=re.IGNORECASE,
+)
+_BULLETIN_URL_TOKENS = ("geo-headlines", "/headlines/", "/bulletin/", "/bulletins/", "/roundup/")
 _MEMORY_CACHE: Dict[str, List[dict]] = {}
 MAX_BODY_CHARS = 2500
+
+
+def is_bulletin_page(title: str, url: str) -> bool:
+    """Return True for news bulletin/roundup pages (e.g. 'Geo Headlines 3PM')."""
+    url_low = (url or "").lower()
+    if any(tok in url_low for tok in _BULLETIN_URL_TOKENS):
+        return True
+    return _BULLETIN_TITLE_RE.search(title or "") is not None
 
 
 def _clean_text(raw: str) -> str:
@@ -74,6 +87,8 @@ def _normalize_article(item: dict, news_date: str, category: str, topic: str) ->
     title = _clean_text(item.get("title") or "")
     body = _clean_text(item.get("text") or "")
     if not title or len(body) < 120:
+        return None
+    if is_bulletin_page(title, url):
         return None
     if not _is_mostly_english_ascii(title) or not _is_mostly_english_ascii(body[:500]):
         return None

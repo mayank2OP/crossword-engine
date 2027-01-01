@@ -238,7 +238,7 @@ def test_news_uses_3_combined_queries_and_in_memory_cache(monkeypatch):
                 "news": [
                     {
                         "id": f"id-{cats}",
-                        "title": f"English headline for {cats}",
+                        "title": f"English story for {cats}",
                         "url": f"https://example.com/{cats.replace(',', '-')}",
                         "publish_date": "2026-12-27 10:00:00",
                         "text": body,
@@ -262,3 +262,51 @@ def test_news_uses_3_combined_queries_and_in_memory_cache(monkeypatch):
     assert {a["topic"] for a in first} == {"sports", "entertainment", "current_affairs"}
     assert second is first
     news._MEMORY_CACHE.clear()
+
+
+def test_bulletin_pages_and_generic_media_words_are_excluded():
+    import grid
+
+    bad_item_1 = {
+        "id": "1",
+        "title": "Geo Headlines 3PM | 27 December 2026",
+        "url": "https://www.geo.tv/shows/geo-headlines/696690-geo-headlines-3pm-27-december-2026",
+        "publish_date": "2026-12-27 15:00:00",
+        "text": "Broadcast headlines summary text. " * 10,
+    }
+    bad_item_2 = {
+        "id": "2",
+        "title": "GEO HEADLINES 31-12-2026",
+        "url": "https://www.geo.tv/shows/geo-headlines/697128-geo-headlines-31-12-2026",
+        "publish_date": "2026-12-28 00:00:00",
+        "text": "Broadcast headlines summary text. " * 10,
+    }
+    good_item = {
+        "id": "3",
+        "title": "Star striker scores winner in late derby clash",
+        "url": "https://example.com/sport/late-derby-winner",
+        "publish_date": "2026-12-27 18:00:00",
+        "text": "A dramatic late goal sealed the derby victory in front of a packed stadium. " * 5,
+    }
+
+    assert news._normalize_article(bad_item_1, "2026-12-27", "entertainment", "entertainment") is None
+    assert news._normalize_article(bad_item_2, "2026-12-28", "entertainment", "entertainment") is None
+    assert news._normalize_article(good_item, "2026-12-27", "sports", "sports") is not None
+
+    url = "https://example.com/article"
+    articles = {
+        url: {
+            "title": "Daily briefing with headlines and bulletin news",
+            "trail_text": "",
+            "body_text": "Contains headlines, headline, bulletin, bulletins, and news.",
+        }
+    }
+    for banned in ("HEADLINES", "HEADLINE", "BULLETIN", "BULLETINS", "NEWS"):
+        cand = {
+            "answer": banned,
+            "clue": "A TV broadcast segment",
+            "topic": "entertainment",
+            "source": {"title": "t", "url": url, "published_date": "2026-12-27"},
+        }
+        errs = grid.validate_candidate(cand, "2026-12-27", articles)
+        assert any("generic media word" in e for e in errs), f"{banned} should be rejected"

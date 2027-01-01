@@ -86,7 +86,7 @@ HARD RULES for every candidate:
 5. "topic": must match the chosen article's TOPIC exactly.
 6. "source_url": copy the exact URL of the chosen article.
 7. "clue": concise, factual, grounded in that article. MUST NOT contain the answer letters consecutively (even ignoring spaces/punctuation).
-8. Every answer must be unique. Include candidates across all topics roughly matching the target mix (with plenty of spares so 8 words can interconnect).
+8. Every answer must be unique. Do NOT use generic media words ({", ".join(sorted(config.BANNED_GENERIC_ANSWERS))}). Include candidates across all topics roughly matching the target mix (with plenty of spares so 8 words can interconnect).
 
 ARTICLES:
 {articles_text}

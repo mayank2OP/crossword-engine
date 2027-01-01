@@ -23,6 +23,7 @@ GRID_SIZE = 9
 WORD_COUNT = 8
 MIN_WORD_LEN = 3
 TOPICS = ("sports", "entertainment", "current_affairs", "other")
+BANNED_GENERIC_ANSWERS = frozenset({"HEADLINES", "HEADLINE", "BULLETIN", "BULLETINS", "NEWS"})
 TARGET_SOLVED_MIN = 5
 TARGET_SOLVED_MAX = 6
 
@@ -68,11 +69,10 @@ TRAIN_DATES = [
 EVAL_DATES = [
     "2026-12-27",
     "2026-12-28",
-    "2026-12-29",
 ]
 
 FINAL_DATES = [
+    "2026-12-29",
     "2026-12-30",
     "2026-12-31",
-    "2027-01-01",
 ]

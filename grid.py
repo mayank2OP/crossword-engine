@@ -35,6 +35,8 @@ def validate_candidate(candidate: dict, news_date: str, articles_by_url: Dict[st
 
     if not re.fullmatch(r"[A-Z]+", answer or ""):
         errors.append(f"{answer!r}: answer must be uppercase A-Z only")
+    if answer in config.BANNED_GENERIC_ANSWERS:
+        errors.append(f"{answer!r}: generic media word excluded from answer candidates")
     if len(answer) < config.MIN_WORD_LEN or len(answer) > SIZE:
         errors.append(f"{answer!r}: answer length must be between {config.MIN_WORD_LEN} and {SIZE}")
     if topic not in config.TOPICS:
