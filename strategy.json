@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 5,
   "topic_targets": {
     "sports": 2,
     "entertainment": 3,
@@ -7,12 +7,15 @@
     "other": 0
   },
   "sourcing": "mixed",
-  "answer_difficulty": "hard",
+  "answer_difficulty": "medium",
   "clue_specificity": "vague",
-  "clue_style": "Write concise, clear crossword clues grounded in the article facts without giving away the answer.",
+  "clue_style": "Write concise, highly abstract crossword clues grounded in article sub-details while slightly lowering answer difficulty for sports.",
   "lessons_learned": [
-    "Increase answer obviousness to hard to reduce the solve count down to the target 5-6 range.",
-    "Reduce sports topic targets and make clue specificity vague to curb high sports fan solves while balancing other personas."
+    "Increase answer difficulty to hard when all personas solve every word.",
+    "Increase clue specificity to vague when puzzle difficulty needs to reduce scores for over-performing personas.",
+    "Maintain hard answer difficulty and vague clues while refining topic distribution to lower excessive scores.",
+    "Maintain the current strategy parameters as they successfully achieved the target performance for all personas.",
+    "Lower answer difficulty slightly to help sports_fan avoid early exits while keeping other personas within target."
   ],
-  "last_change": "topic_targets: {'sports': 3, 'entertainment': 2, 'current_affairs': 3, 'other': 0} -> {'sports': 2, 'entertainment': 3, 'current_affairs': 3, 'other': 0}; clue_specificity: medium -> vague; lesson added: Reduce sports topic targets and make clue specificity vague to curb high sports fan solves while balancing other persona"
+  "last_change": "topic_targets: {'sports': 3, 'entertainment': 2, 'current_affairs': 3, 'other': 0} -> {'sports': 2, 'entertainment': 3, 'current_affairs': 3, 'other': 0}; answer_difficulty: hard -> medium; clue_style updated; lesson added: Lower answer difficulty slightly to help sports_fan avoid early exits while keeping other personas within target."
 }

@@ -1,0 +1,251 @@
+{
+  "puzzle_id": "final-2",
+  "news_date": "2026-12-30",
+  "grid": [
+    "MANIFESTO",
+    "####L####",
+    "BARBADOS#",
+    "####M###K",
+    "GERMISTON",
+    "##E#N#R#O",
+    "##W#G#U#R",
+    "####O#M#R",
+    "HAWKS#P##"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 1,
+      "answer": "MANIFESTO",
+      "clue": "Document series outlining governance and community pledges.",
+      "topic": "entertainment",
+      "source": {
+        "title": "THE KOH MANIFESTO SERIES",
+        "url": "https://www.thisdaylive.com/2026/12/30/the-koh-manifesto-series-8",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "FLAMINGOS",
+      "clue": "Victorious youthful squad honored at a foundation finale.",
+      "topic": "sports",
+      "source": {
+        "title": "FIFA U17 World Cup Winners Highlight SACF 2026 Final Day",
+        "url": "https://www.thisdaylive.com/2026/12/30/fifa-u17-world-cup-winners-highlight-sacf-2026-final-day",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 3,
+      "col": 1,
+      "answer": "BARBADOS",
+      "clue": "Island nation hosting the upcoming CPL playoffs.",
+      "topic": "entertainment",
+      "source": {
+        "title": "CPL 2027 Hall of Fame inductees to be named soon",
+        "url": "https://www.cbc.bb/sports/cpl-2027-hall-of-fame-inductees-to-be-named-soon",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 4,
+      "col": 9,
+      "answer": "KNORR",
+      "clue": "Seasoning brand serving party jollof at a major concert.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Knorr Takes Food Experience to Adekunle Gold’s The Greatest Showman",
+        "url": "https://www.thisdaylive.com/2026/12/30/knorr-takes-food-experience-to-adekunle-golds-the-greatest-showman",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "GERMISTON",
+      "clue": "Location of a targeted gold refinery investigation.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Germiston gold refinery under investigation",
+        "url": "https://www.enca.com/news/germiston-gold-refinery-under-investigation",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "6D",
+      "direction": "down",
+      "row": 5,
+      "col": 3,
+      "answer": "REW",
+      "clue": "Added to England's Cape Town squad as batting cover.",
+      "topic": "sports",
+      "source": {
+        "title": "England add James Rew to squad for Proteas finale",
+        "url": "https://www.enca.com/sport/england-add-james-rew-squad-proteas-finale",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "7D",
+      "direction": "down",
+      "row": 5,
+      "col": 7,
+      "answer": "TRUMP",
+      "clue": "US leader signing a 15-year import restriction.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Trump signs 15-year ban on importing Chinese cars",
+        "url": "https://www.morningstaronline.co.uk/article/trump-signs-15-year-ban-importing-chinese-cars",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 9,
+      "col": 1,
+      "answer": "HAWKS",
+      "clue": "Law enforcement unit taking over a metal facility probe.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Germiston gold refinery under investigation",
+        "url": "https://www.enca.com/news/germiston-gold-refinery-under-investigation",
+        "published_date": "2026-12-30"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "6D",
+          "guess": "REW"
+        },
+        {
+          "word": "4D",
+          "guess": "KNORR"
+        },
+        {
+          "word": "7D",
+          "guess": "TRUMP"
+        },
+        {
+          "word": "2D",
+          "guess": "FLAMINGOS"
+        },
+        {
+          "word": "1A",
+          "guess": "MANIFESTO"
+        },
+        {
+          "word": "5A",
+          "guess": "GERMISTON"
+        },
+        {
+          "word": "8A",
+          "guess": "HAWKS"
+        },
+        {
+          "word": "3A",
+          "guess": "BARBADOS"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 8
+    },
+    {
+      "persona": "entertainment_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "4D",
+          "guess": "KNORR"
+        },
+        {
+          "word": "1A",
+          "guess": "MANIFESTO"
+        },
+        {
+          "word": "7D",
+          "guess": "TRUMP"
+        },
+        {
+          "word": "3A",
+          "guess": "BARBADOS"
+        },
+        {
+          "word": "6D",
+          "guess": "REW"
+        },
+        {
+          "word": "8A",
+          "guess": "POLICE"
+        },
+        {
+          "word": "5A",
+          "guess": "GERMISTON"
+        },
+        {
+          "word": "2D",
+          "guess": "FINALISTS"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "current_affairs_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "5A",
+          "guess": "GERMISTON"
+        },
+        {
+          "word": "4D",
+          "guess": "KNORR"
+        },
+        {
+          "word": "7D",
+          "guess": "TRUMP"
+        },
+        {
+          "word": "6D",
+          "guess": "REW"
+        },
+        {
+          "word": "8A",
+          "guess": "HAWKS"
+        },
+        {
+          "word": "1A",
+          "guess": "MANIFESTO"
+        },
+        {
+          "word": "3A",
+          "guess": "BARBADOS"
+        },
+        {
+          "word": "2D",
+          "guess": "FINALISTS"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    }
+  ]
+}

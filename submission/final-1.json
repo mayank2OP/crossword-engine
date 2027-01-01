@@ -1,0 +1,239 @@
+{
+  "puzzle_id": "final-1",
+  "news_date": "2026-12-29",
+  "grid": [
+    "##T#####O",
+    "PORT#C##R",
+    "E#I##O##C",
+    "N#A##L##H",
+    "TOLERANCE",
+    "A####N##S",
+    "G#BAND##T",
+    "O####E##R",
+    "N#CURRY#A"
+  ],
+  "words": [
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 3,
+      "answer": "TRIAL",
+      "clue": "Proceeding reviewed by citizens before a controversial reversal",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Biden judge overturns convictions of anti-ICE protesters in Spokane",
+        "url": "https://www.theblaze.com/news/judge-ice-protester-convictions-overturned",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 9,
+      "answer": "ORCHESTRA",
+      "clue": "Musical ensemble adding a special touch to an Afrobeats show",
+      "topic": "entertainment",
+      "source": {
+        "title": "Adekunle Gold delivers memorable performance at ‘The Greatest Showman’",
+        "url": "https://www.newsexpressngr.com/news/340855/adekunle-gold-delivers-memorable-performance-at-the-greatest-showman",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 2,
+      "col": 1,
+      "answer": "PORT",
+      "clue": "Havana location housing a targeted naval shipyard",
+      "topic": "current_affairs",
+      "source": {
+        "title": "U.S. strikes Cuba, destroys drone, missile program, Naval shipyard",
+        "url": "https://www.unitedkingdomnews.net/news/279529240/u-s-strikes-cuba-destroys-drone-missile-program-naval-shipyard",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 1,
+      "answer": "PENTAGON",
+      "clue": "Defense department facing legal challenges over blacklists",
+      "topic": "current_affairs",
+      "source": {
+        "title": "China's top DRAM maker CXMT wins removal from US list",
+        "url": "https://www.unitedkingdomnews.net/news/279530590/china-s-top-dram-maker-cxmt-wins-removal-from-us-list",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 2,
+      "col": 6,
+      "answer": "COLANDER",
+      "clue": "Traditional kitchen tool to avoid when lifting noodles",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Why You Should Stop Draining Pasta in a Colander",
+        "url": "https://www.aol.com/articles/why-stop-draining-pasta-colander-000000000.html",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "TOLERANCE",
+      "clue": "Value promoted by an approved religious arrangement",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Government approves Interfaith Harmony Policy: Sardar Yousaf",
+        "url": "https://www.radio.gov.pk/29-12-2026/govt-approves-interfaith-harmony-policy-sardar-yousaf",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 3,
+      "answer": "BAND",
+      "clue": "Metallic ring sparking unconfirmed marital speculation",
+      "topic": "entertainment",
+      "source": {
+        "title": "MORNING TEA: Celebrating Hollywood’s Couple Of The Year",
+        "url": "https://www.mamamia.com.au/podcasts/the-spill/tom-holland-zendaya-wedding",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 3,
+      "answer": "CURRY",
+      "clue": "Warriors guard sidelined by a joint issue",
+      "topic": "sports",
+      "source": {
+        "title": "Warriors star Stephen Curry day-to-day with right knee bone bruise",
+        "url": "https://www.newzealandnews.net/news/279530862/warriors-star-stephen-curry-day-to-day-with-right-knee-bone-bruise",
+        "published_date": "2026-12-29"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "7A",
+          "guess": "CURRY"
+        },
+        {
+          "word": "4D",
+          "guess": "COLANDER"
+        },
+        {
+          "word": "6A",
+          "guess": "GOLD"
+        },
+        {
+          "word": "3A",
+          "guess": "CUBA"
+        },
+        {
+          "word": "5A",
+          "guess": "HARMONY"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 2
+    },
+    {
+      "persona": "entertainment_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "ORCHESTRA"
+        },
+        {
+          "word": "6A",
+          "guess": "GOLD"
+        },
+        {
+          "word": "4D",
+          "guess": "COLANDER"
+        },
+        {
+          "word": "7A",
+          "guess": "CURRY"
+        },
+        {
+          "word": "3A",
+          "guess": "CUBA"
+        },
+        {
+          "word": "5A",
+          "guess": "HARMONY"
+        },
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "3D",
+          "guess": "PENTAGON"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 4
+    },
+    {
+      "persona": "current_affairs_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "7A",
+          "guess": "CURRY"
+        },
+        {
+          "word": "3A",
+          "guess": "PORT"
+        },
+        {
+          "word": "4D",
+          "guess": "COLANDER"
+        },
+        {
+          "word": "1D",
+          "guess": "TRIALS"
+        },
+        {
+          "word": "3D",
+          "guess": "PENTAGON"
+        },
+        {
+          "word": "5A",
+          "guess": "TOLERANCE"
+        },
+        {
+          "word": "6A",
+          "guess": "GOLD"
+        },
+        {
+          "word": "2D",
+          "guess": "ORCHESTRA"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    }
+  ]
+}

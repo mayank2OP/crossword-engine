@@ -13,7 +13,7 @@ Turns one day's English news (via World News API, kept strictly in memory) into 
    - `WORLD_NEWS_API_KEY` — from [World News API](https://worldnewsapi.com/) (free tier: 50 points/day; 3 searches per date = ≤3.7 points/date)
    - `GEMINI_MODEL` — optional override (default in `config.py`: `gemini-3-flash-preview`)
 
-> **Why no disk cache for news?** World News API standard terms prohibit storing/archiving API article text. `news.py` runs 3 searches per date (`sports` [20], `entertainment` [20], `politics,business,technology` [30]), keeps articles strictly in memory for the run (filtering non-English leaks, deduplicating bodies, and trimming long scrapes), and never stores article text on disk.
+> **Why no disk cache for news?** World News API standard terms prohibit storing/archiving API article text. `news.py` runs 3 searches per date (`sports` [20], `entertainment` [20], `politics,business,technology` [30]), keeps articles strictly in memory for the run (filtering non-English leaks, deduplicating bodies, and trimming long scrapes), and never stores article text on disk. Because news is not cached to disk (and LLM outputs are non-deterministic), results will vary between runs.
 
 ## Run tests (offline, no API keys needed)
 
@@ -36,12 +36,12 @@ python run_loop.py              # full 5-round loop (resumes completed rounds)
 - Saves every strategy version (`strategies/v000.json` … `v005.json`), updates `strategy.json`, runs a Round 1 player-prompt leak audit, validates every puzzle with `check_puzzle.py`, and writes `runs/improvement_log.md`.
 - Resumable if interrupted (saves puzzle immediately after creation and each persona play as it finishes); pass `--fresh` to wipe prior training rounds and start over from `strategies/baseline.json`.
 
-### 2. Evaluation (baseline vs final on 3 held-out days)
+### 2. Evaluation (baseline vs final on 2 held-out days)
 ```powershell
 python evaluate.py --plays 3
 ```
-- Uses `EVAL_DATES` (`2026-12-27` to `2026-12-29`).
-- Fetches each eval date once in memory and reuses it for both strategies (≤11.1 points).
+- Uses `EVAL_DATES` (`2026-12-27` to `2026-12-28`).
+- Fetches each eval date once in memory and reuses it for both strategies (≤7.4 points).
 - Writes `runs/eval/eval_results.json` and `runs/eval/eval_report.md`.
 
 ### 3. Final unseen run (3 puzzles)
@@ -50,17 +50,17 @@ python run_final.py
 python check_puzzle.py runs/final/final-1.json runs/final/final-2.json runs/final/final-3.json
 ```
 - Freezes the final strategy to `strategies/final_frozen.json`.
-- Uses `FINAL_DATES` (`2026-12-30`, `2026-12-31`, `2027-01-01`; ≤11.1 points) for submission on 2 January 2027.
+- Uses `FINAL_DATES` (`2026-12-29`, `2026-12-30`, `2026-12-31`; ≤11.1 points) for submission on 1 January 2027.
 
 ## Date splits (all disjoint)
 
 | Split | Dates | Max news points | Purpose |
 |---|---|---:|---|
 | Train (5) | `2026-12-22` – `2026-12-26` | ≤18.5 (≤11.1 if resuming rounds 3–5) | 5-round learning loop |
-| Eval (3) | `2026-12-27` – `2026-12-29` | ≤11.1 | Compare baseline vs final strategy |
-| Final (3) | `2026-12-30`, `2026-12-31`, `2027-01-01` | ≤11.1 | Frozen final deliverables |
+| Eval (2) | `2026-12-27` – `2026-12-28` | ≤7.4 | Compare baseline vs final strategy |
+| Final (3) | `2026-12-29`, `2026-12-30`, `2026-12-31` | ≤11.1 | Frozen final deliverables |
 
 ## Assumptions recorded
 - After each guess, the player learns only **right** or **wrong**; correct answers fill their letters into the grid, giving crossing letters for later clues.
 - One attempt per word; each turn the persona picks which unattempted clue to try next.
-- Guardian sections map to the 4 allowed topics in `config.py`.
+- World News API categories (`sports`, `entertainment`, `politics,business,technology`) map to `{sports, entertainment, current_affairs}` in `config.py`.

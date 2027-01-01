@@ -1,0 +1,11 @@
+# Improvement Log
+
+Target: each persona solves **5 or 6** out of 8 words.
+
+| Round | Date | Strategy | sports_fan | entertainment_fan | current_affairs_fan | In target (of 3) | Hypothesis & change |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-22 | v0 -> v1 | 8/8 [miss] | 8/8 [miss] | 8/8 [miss] | 0/3 | All personas solved all 8 words because medium difficulty and mixed sourcing made the puzzle too easy, so we need to increase answer difficulty to hard. **Change:** answer_difficulty: medium -> hard; lesson added: Increase answer difficulty to hard when all personas solve every word. |
+| 2 | 2026-12-23 | v1 -> v2 | 7/8 [miss] | 7/8 [miss] | 6/8 [OK] | 1/3 | Sports and entertainment fans solved 7 words each, which is slightly above the target range of 5-6, because the hard difficulty still allowed too many successes. **Change:** clue_specificity: medium -> vague; lesson added: Increase clue specificity to vague when puzzle difficulty needs to reduce scores for over-performing personas. |
+| 3 | 2026-12-24 | v2 -> v3 | 6/8 [OK] | 8/8 [miss] | 7/8 [miss] | 1/3 | Entertainment and current affairs fans are still solving too many words because the hard difficulty and vague clues are not challenging enough for their full-article reading scope. **Change:** clue_style updated; lesson added: Maintain hard answer difficulty and vague clues while refining topic distribution to lower excessive scores. |
+| 4 | 2026-12-25 | v3 -> v4 | 6/8 [OK] | 5/8 [OK] | 5/8 [OK] | 3/3 | The current topic targets and difficulty successfully placed all three personas squarely within the 5 to 6 words solved target range. **Change:** lesson added: Maintain the current strategy parameters as they successfully achieved the target performance for all personas. |
+| 5 | 2026-12-26 | v4 -> v5 | 0/8 [miss] (gave up) | 5/8 [OK] | 5/8 [OK] | 2/3 | Sports_fan failed because the sports words were too hard or vague and caused a quick early exit, while entertainment and current affairs fans scored well within target. **Change:** topic_targets: {'sports': 3, 'entertainment': 2, 'current_affairs': 3, 'other': 0} -> {'sports': 2, 'entertainment': 3, 'current_affairs': 3, 'other': 0}; answer_difficulty: hard -> medium; clue_style updated; lesson added: Lower answer difficulty slightly to help sports_fan avoid early exits while keeping other personas within target. |

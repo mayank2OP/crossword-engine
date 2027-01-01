@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "topic_targets": {
+    "sports": 3,
+    "entertainment": 2,
+    "current_affairs": 3,
+    "other": 0
+  },
+  "sourcing": "mixed",
+  "answer_difficulty": "hard",
+  "clue_specificity": "vague",
+  "clue_style": "Write concise, highly abstract crossword clues grounded in article sub-details to challenge readers.",
+  "lessons_learned": [
+    "Increase answer difficulty to hard when all personas solve every word.",
+    "Increase clue specificity to vague when puzzle difficulty needs to reduce scores for over-performing personas.",
+    "Maintain hard answer difficulty and vague clues while refining topic distribution to lower excessive scores."
+  ],
+  "last_change": "clue_style updated; lesson added: Maintain hard answer difficulty and vague clues while refining topic distribution to lower excessive scores."
+}

@@ -1,0 +1,251 @@
+{
+  "puzzle_id": "final-3",
+  "news_date": "2026-12-31",
+  "grid": [
+    "N#UTILITY",
+    "E#P######",
+    "P#G#H##T#",
+    "O#R#O##U#",
+    "TRANSFER#",
+    "I#D#T##B#",
+    "S#E#AUDIT",
+    "M###G##N#",
+    "#DEFENCE#"
+  ],
+  "words": [
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 1,
+      "answer": "NEPOTISM",
+      "clue": "Familiar favoritism topic.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Karan Johar reveals why he kept Kangana Ranaut's 'flagbearer of nepotism' remark",
+        "url": "https://www.indiatoday.in/movies/celebrities/story/karan-johar-reveals-why-he-kept-kangana-ranauts-flagbearer-of-nepotism-remark-3072306-2026-12-31",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "2A",
+      "direction": "across",
+      "row": 1,
+      "col": 3,
+      "answer": "UTILITY",
+      "clue": "ServiceProvider addressing neighborhood water supply disruptions",
+      "topic": "entertainment",
+      "source": {
+        "title": "Coral Cliff Residents Face Persistent Water Shortages as Infrastructure Upgrade Delayed Until Late 2027",
+        "url": "https://www.curacaochronicle.com/post/unknown/coral-cliff-residents-face-persistent-water-shortages-as-infrastructure-upgrade-delayed-until-late-2027",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 3,
+      "answer": "UPGRADE",
+      "clue": "Infrastructure improvement project facing delays.",
+      "topic": "entertainment",
+      "source": {
+        "title": "Coral Cliff Residents Face Persistent Water Shortages as Infrastructure Upgrade Delayed Until Late 2027",
+        "url": "https://www.curacaochronicle.com/post/unknown/coral-cliff-residents-face-persistent-water-shortages-as-infrastructure-upgrade-delayed-until-late-2027",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 5,
+      "answer": "HOSTAGE",
+      "clue": "Crisis negotiation focal point in a cinematic thriller",
+      "topic": "sports",
+      "source": {
+        "title": "How to watch \"The Day\" online — stream Minnie Driver's new crime thriller",
+        "url": "https://www.tomsguide.com/how-to-watch-the-day-online",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 3,
+      "col": 8,
+      "answer": "TURBINE",
+      "clue": "Renewable power generator.",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Adani Wind's 5-MW Turbine Gets MNRE Nod, Bags 1 GW Orders",
+        "url": "https://www.businessworld.in/article/adani-wind-s-5-mw-turbine-gets-mnre-nod-bags-1-gw-orders-640775",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "TRANSFER",
+      "clue": "Movement of an athlete to a new club.",
+      "topic": "sports",
+      "source": {
+        "title": "Prvo pojačanje u zimskom prelaznom roku: Andre Dijas stigao u Napoli",
+        "url": "https://rtcg.me/sport/fudbal/918958/prvo-pojacanje-u-zimskom-prelaznom-roku-andre-dijas-stigao-u-napoli.html",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 5,
+      "answer": "AUDIT",
+      "clue": "Financial examination demanded by a political party",
+      "topic": "sports",
+      "source": {
+        "title": "NDC to Tinubu: Open the Books on Chagoury",
+        "url": "https://www.thisdaylive.com/2026/12/31/ndc-to-tinubu-open-the-books-on-chagoury",
+        "published_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 2,
+      "answer": "DEFENCE",
+      "clue": "Protective tactical play.",
+      "topic": "sports",
+      "source": {
+        "title": "Parthiv Patel calls Sanju Samson \"story of 2026 T20 World Cup\"",
+        "url": "https://www.barbadosnews.net/news/279535927/parthiv-patel-calls-sanju-samson-story-of-2026-t20-world-cup",
+        "published_date": "2026-12-31"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "5A",
+          "guess": "TRANSFER"
+        },
+        {
+          "word": "6A",
+          "guess": "AUDIT"
+        },
+        {
+          "word": "3D",
+          "guess": "HOSTAGE"
+        },
+        {
+          "word": "4D",
+          "guess": "TURBINE"
+        },
+        {
+          "word": "7A",
+          "guess": "DEFENSE"
+        },
+        {
+          "word": "2D",
+          "guess": "UPGRADE"
+        },
+        {
+          "word": "2A",
+          "guess": "UTILITY"
+        },
+        {
+          "word": "1D",
+          "guess": "NEPOTISM"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "entertainment_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "NEPOTISM"
+        },
+        {
+          "word": "2A",
+          "guess": "AQUALECTRA"
+        },
+        {
+          "word": "2D",
+          "guess": "EXPANSION"
+        },
+        {
+          "word": "5A",
+          "guess": "TRANSFER"
+        },
+        {
+          "word": "4D",
+          "guess": "TURBINE"
+        },
+        {
+          "word": "6A",
+          "guess": "AUDIT"
+        },
+        {
+          "word": "3D",
+          "guess": "HOSTAGE"
+        },
+        {
+          "word": "7A",
+          "guess": "DEFENSE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "current_affairs_fan",
+      "model": "gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "word": "5A",
+          "guess": "TRANSFER"
+        },
+        {
+          "word": "6A",
+          "guess": "AUDIT"
+        },
+        {
+          "word": "4D",
+          "guess": "TURBINE"
+        },
+        {
+          "word": "7A",
+          "guess": "DEFENCE"
+        },
+        {
+          "word": "2D",
+          "guess": "UPGRADE"
+        },
+        {
+          "word": "3D",
+          "guess": "HOSTAGE"
+        },
+        {
+          "word": "2A",
+          "guess": "UTILITY"
+        },
+        {
+          "word": "1D",
+          "guess": "NEPOTISM"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 8
+    }
+  ]
+}
