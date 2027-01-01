@@ -11,9 +11,11 @@ Turns one day's English news (via World News API, kept strictly in memory) into 
 2. Copy `.env.example` to `.env` and fill in your keys (never commit `.env`):
    - `GEMINI_API_KEY` — from [Google AI Studio](https://aistudio.google.com/)
    - `WORLD_NEWS_API_KEY` — from [World News API](https://worldnewsapi.com/) (free tier: 50 points/day; 3 searches per date = ≤3.7 points/date)
-   - `GEMINI_MODEL` — optional override (default in `config.py`: `gemini-3-flash-preview`)
+   - `GEMINI_MODEL` — optional override (default in `config.py`: `gemini-3.5-flash-lite`)
 
 > **Why no disk cache for news?** World News API standard terms prohibit storing/archiving API article text. `news.py` runs 3 searches per date (`sports` [20], `entertainment` [20], `politics,business,technology` [30]), keeps articles strictly in memory for the run (filtering non-English leaks, deduplicating bodies, and trimming long scrapes), and never stores article text on disk. Because news is not cached to disk (and LLM outputs are non-deterministic), results will vary between runs.
+>
+> **Date window:** The World News API free plan only covers the last month, so the dates in `config.py` must be updated for later runs. The submitted results from this run are in `submission/`.
 
 ## Run tests (offline, no API keys needed)
 
@@ -29,12 +31,11 @@ Each pipeline script runs a tiny Gemini health check (`llm.check_gemini_connecti
 
 ### 1. Learning loop (5 training days, one command)
 ```powershell
-python run_loop.py --rounds 1   # 1-round smoke test first
-python run_loop.py              # full 5-round loop (resumes completed rounds)
+python run_loop.py --fresh
 ```
-- Uses `TRAIN_DATES` (`2026-12-22` to `2026-12-26`).
+- Runs all 5 training rounds from `strategies/baseline.json` using `TRAIN_DATES` (`2026-12-22` to `2026-12-26`).
 - Saves every strategy version (`strategies/v000.json` … `v005.json`), updates `strategy.json`, runs a Round 1 player-prompt leak audit, validates every puzzle with `check_puzzle.py`, and writes `runs/improvement_log.md`.
-- Resumable if interrupted (saves puzzle immediately after creation and each persona play as it finishes); pass `--fresh` to wipe prior training rounds and start over from `strategies/baseline.json`.
+- Without `--fresh` (`python run_loop.py`), it resumes any unfinished rounds using the current `strategy.json` (loading saved puzzles and skipping already-finished personas).
 
 ### 2. Evaluation (baseline vs final on 2 held-out days)
 ```powershell

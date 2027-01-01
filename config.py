@@ -53,7 +53,7 @@ FETCHED_TOPICS = tuple(dict.fromkeys(topic for _, topic, _ in WORLD_NEWS_CATEGOR
 
 # API settings
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 WORLD_NEWS_API_KEY = os.getenv("WORLD_NEWS_API_KEY", "")
 WORLD_NEWS_API_URL = "https://api.worldnewsapi.com/search-news"
 
